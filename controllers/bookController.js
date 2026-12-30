@@ -15,3 +15,14 @@ export const createBook = asyncHandler(async (req, res) => {
   const book = await Book.create({ ...pickFields(req.body), coverImage: req.file.filename });
   send(res, 201, 'Book added', book);
 });
+
+export const getBooks = asyncHandler(async (req, res) => {
+  const books = await Book.find().sort({ createdAt: -1 });
+  send(res, 200, 'Books fetched', books);
+});
+
+export const getBook = asyncHandler(async (req, res) => {
+  const book = await Book.findById(req.params.id);
+  if (!book) return send(res, 404, 'Book not found');
+  send(res, 200, 'Book fetched', book);
+});
