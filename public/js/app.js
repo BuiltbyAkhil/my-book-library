@@ -131,3 +131,9 @@ form.addEventListener('submit', async (event) => {
     showMessage(result.message);
     await loadBooks();
   } catch (error) {
+        showMessage(error.message, true);
+  }
+});
+
+cancelButton.addEventListener('click', resetForm);
+loadBooks();
