@@ -1,4 +1,5 @@
 import Book from '../models/Book.js';
+import { removeImage } from '../middleware/upload.js';
 
 const FIELDS = ['title', 'author', 'genre', 'price', 'publishedYear'];
 
@@ -25,4 +26,18 @@ export const getBook = asyncHandler(async (req, res) => {
   const book = await Book.findById(req.params.id);
   if (!book) return send(res, 404, 'Book not found');
   send(res, 200, 'Book fetched', book);
+});
+
+export const updateBook = asyncHandler(async (req, res) => {
+  const book = await Book.findById(req.params.id);
+  if (!book) {
+    await removeImage(req.file?.filename);
+    return send(res, 404, 'Book not found');
+  }
+  const oldImage = book.coverImage;
+  book.set(pickFields(req.body));
+  if (req.file) book.coverImage = req.file.filename;
+  await book.save();
+  if (req.file) await removeImage(oldImage);
+  send(res, 200, 'Book updated', book);
 });
