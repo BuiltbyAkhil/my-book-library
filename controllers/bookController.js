@@ -41,3 +41,10 @@ export const updateBook = asyncHandler(async (req, res) => {
   if (req.file) await removeImage(oldImage);
   send(res, 200, 'Book updated', book);
 });
+
+export const deleteBook = asyncHandler(async (req, res) => {
+  const book = await Book.findByIdAndDelete(req.params.id);
+  if (!book) return send(res, 404, 'Book not found');
+  await removeImage(book.coverImage);
+  send(res, 200, 'Book deleted', book);
+});
