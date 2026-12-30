@@ -1,6 +1,11 @@
 const API = '/api/books';
 const list = document.querySelector('#books');
 const message = document.querySelector('#message');
+const form = document.querySelector('#book-form');
+const preview = document.querySelector('#preview');
+const fileInput = form.elements.coverImage;
+
+form.elements.publishedYear.max = new Date().getFullYear();
 
 function showMessage(text, isError = false) {
   message.textContent = text;
@@ -47,5 +52,35 @@ async function loadBooks() {
     showMessage(error.message, true);
   }
 }
+
+// Live image preview and file check
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  preview.hidden = true;
+  if (!file) return;
+
+  if (!/\.(jpe?g|png|webp)$/i.test(file.name) || file.size > 2 * 1024 * 1024) {
+    fileInput.value = '';
+    return showMessage('Choose a jpg, jpeg, png or webp image up to 2 MB', true);
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.width = 140;
+  preview.hidden = false;
+  showMessage('');
+});
+
+// Add a book
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  try {
+    const result = await request(API, { method: 'POST', body: new FormData(form) });
+    form.reset();
+    preview.hidden = true;
+    showMessage(result.message);
+    await loadBooks();
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
 
 loadBooks();
